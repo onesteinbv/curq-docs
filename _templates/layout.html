@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="{{ language | default('en') }}">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CURQ Documentation</title>
+    <link rel="icon" type="image/png" href="{{ pathto('_static/images/curq-favicon.png', 1) }}" />
+
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+
+    <link rel="stylesheet" href="{{ pathto('_static/pygments.css', 1) }}">
+    {% if page_has_images %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.7/viewer.min.css">
+    {% endif %}
+    <link rel="stylesheet" href="{{ pathto('_static/css/style.css', 1) }}?v={{ asset_version }}">
+    <link rel="stylesheet" href="{{ pathto('_static/css/sidebar.css', 1) }}?v={{ asset_version }}">
+    {% if pagename in ['docs/about-curq', 'about-curq'] %}
+    <link rel="stylesheet" href="{{ pathto('_static/css/about.css', 1) }}?v={{ asset_version }}">
+    {% endif %}
+    {% if pagename in ['docs/support', 'support'] %}
+    <link rel="stylesheet" href="{{ pathto('_static/css/support.css', 1) }}?v={{ asset_version }}">
+    {% endif %}
+    {% if pagename in ['docs/whats-new', 'whats-new'] %}
+    <link rel="stylesheet" href="{{ pathto('_static/css/whats-new.css', 1) }}?v={{ asset_version }}">
+    {% endif %}
+
+    {% if page_has_math %}
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'math'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    {% endif %}
+</head>
+
+<body>
+
+    {% if pagename == 'index' %}
+    {% include "landing.html" %}
+    {% else %}
+    {% set ns = namespace(current_mod=None, current_page_label='Overview', current_category=None) %}
+    {% for mod in modules %}
+    {% if pagename.startswith('docs/' + mod.folder) %}
+    {% set ns.current_mod = mod %}
+    {% for page in mod.pages %}
+    {% if page.page_path == pagename %}
+    {% set ns.current_page_label = page.label %}
+    {% set ns.current_category = page.category %}
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+    {% endfor %}
+
+    <div class="layout">
+        <div class="sidebar-overlay"></div>
+        {% include "docs_sidebar.html" %}
+
+        <main class="main-content">
+            <div class="mobile-header">
+                <button class="mobile-menu-toggle left-toggle"><i class="fa-solid fa-bars"></i></button>
+                <span class="mobile-header-title">{{ _('CURQ Documentation') }}</span>
+                <button class="mobile-menu-toggle right-toggle"><i class="fa-solid fa-grip"></i></button>
+            </div>
+            <nav class="breadcrumb">
+                {% set t = _ %}
+                <a href="{{ pathto('index') }}">{{ _('Home') }}</a>
+                {% if pagename.startswith('docs/articles') or pagename.startswith('articles') %}
+                <span class="separator">/</span>
+                {% if pagename == 'docs/articles/00-overview' or pagename == 'articles/00-overview' %}
+                <a href="javascript:void(0)" class="current-section">{{ _('Articles') }}</a>
+                {% else %}
+                <a href="{{ pathto('docs/articles/00-overview') }}">{{ _('Articles') }}</a>
+                <span class="separator">/</span>
+                <a href="javascript:void(0)" class="current-section">{{ title|striptags }}</a>
+                {% endif %}
+                {% elif pagename == 'docs/about-curq' or pagename == 'about-curq' %}
+                <span class="separator">/</span>
+                <a href="javascript:void(0)" class="current-section">{{ _('About CURQ') }}</a>
+                {% elif pagename == 'docs/faq' or pagename == 'faq' %}
+                <span class="separator">/</span>
+                <a href="javascript:void(0)" class="current-section">{{ _('FAQ') }}</a>
+                {% elif pagename == 'docs/whats-new' or pagename == 'whats-new' %}
+                <span class="separator">/</span>
+                <a href="javascript:void(0)" class="current-section">{{ _("What's New") }}</a>
+                {% elif pagename == 'docs/support' or pagename == 'support' %}
+                <span class="separator">/</span>
+                <a href="javascript:void(0)" class="current-section">{{ _('Contact & Support') }}</a>
+                {% elif ns.current_mod %}
+                <span class="separator">/</span>
+                {% if ns.current_mod.is_single_page %}
+                <a href="javascript:void(0)" class="current-section">{{ t(ns.current_mod.display_name) }}</a>
+                {% else %}
+                {% if ns.current_mod.has_docs %}
+                {% set target_path = ns.current_mod.pages[0].page_path %}
+                {% else %}
+                {% set target_path = 'docs' %}
+                {% endif %}
+                {% set raw_href = pathto(target_path) %}
+                {% if raw_href == '#' or not raw_href %}
+                {% set mod_href = '?module=' + ns.current_mod.sidebar_key %}
+                {% else %}
+                {% set mod_href = raw_href + ('&' if '?' in raw_href else '?') + 'module=' + ns.current_mod.sidebar_key
+                %}
+                {% endif %}
+                <a href="{{ mod_href }}">{{ t(ns.current_mod.display_name) }}</a>
+
+                {% if ns.current_category %}
+                <span class="separator">/</span>
+                {% set ns_cat = namespace(first_in_cat=none) %}
+                {% for p in ns.current_mod.pages %}
+                {% if p.category == ns.current_category and not ns_cat.first_in_cat %}
+                {% set ns_cat.first_in_cat = p %}
+                {% endif %}
+                {% endfor %}
+                {% if ns_cat.first_in_cat %}
+                <a href="{{ pathto(ns_cat.first_in_cat.page_path) }}?module={{ ns.current_mod.sidebar_key }}">{{
+                    t(ns.current_category) }}</a>
+                {% else %}
+                <span>{{ t(ns.current_category) }}</span>
+                {% endif %}
+                {% endif %}
+
+                <span class="separator">/</span>
+                <a href="javascript:void(0)" class="current-section">{{ t(ns.current_page_label) }}</a>
+                {% endif %}
+                {% else %}
+                <span class="separator">/</span>
+                <a href="javascript:void(0)" class="current-section">{{ title|striptags }}</a>
+                {% endif %}
+            </nav>
+
+            <div
+                class="content-wrapper{% if pagename in ['docs/support', 'support', 'docs/whats-new', 'whats-new', 'docs/about-curq', 'about-curq'] %} support-content-layout full-width-layout{% endif %}">
+                <div class="sphinx-content">
+                    {% block body %}{{ body|safe }}{% endblock %}
+
+                    {% if page_last_updated or last_updated %}
+                    <div class="page-footer">
+                        <div class="page-last-updated">
+                            <i class="fa-regular fa-clock"></i>
+                            <span>{{ _('Last updated:') }} {{ page_last_updated or last_updated }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% block right_sidebar %}
+                {% if pagename not in ['docs/support', 'support', 'docs/whats-new', 'whats-new', 'docs/about-curq', 'about-curq'] %}
+                {% set is_standalone = is_standalone_page if is_standalone_page is defined else
+                (pagename.lower().endswith('faq') or pagename.lower() == 'docs/faq' or pagename == 'faq') %}
+                {% if toc or not is_standalone %}
+                <aside class="right-sidebar">
+                    {% block right_sidebar_toc %}
+                    {% if toc %}
+                    <div class="right-sidebar-section">
+                        <div class="right-sidebar-heading">{{ _('ON THIS PAGE') }}</div>
+                        <div class="toc-container">
+                            {{ toc }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endblock %}
+
+                    {% set is_standalone = ('faq' in pagename.lower() or 'about-curq' in pagename.lower() or
+                    'popular_articles' in pagename or 'landing_faq' in pagename) %}
+                    {% if not is_standalone and not (ns.current_mod and ns.current_mod.is_single_page) %}
+                    <div class="right-sidebar-section">
+                        <div class="right-sidebar-heading">{{ _('FURTHER WITH') }}</div>
+                        <ul class="right-sidebar-list">
+                            {% if ns.current_mod and ns.current_mod.pages|length > 1 %}
+                            {% for page in ns.current_mod.pages %}
+                            {% if page.page_path != pagename %}
+                            <li><a href="{{ pathto(page.page_path) }}?module={{ ns.current_mod.sidebar_key }}">{{
+                                    t(page.label) }}</a></li>
+                            {% endif %}
+                            {% endfor %}
+                            {% else %}
+                            {% for mod in modules %}
+                            {% if not ns.current_mod or mod.folder != ns.current_mod.folder %}
+                            {% if mod.has_docs %}
+                            <li><a href="{{ pathto(mod.pages[0].page_path) }}?module={{ mod.sidebar_key }}">{{
+                                    t(mod.display_name) }}</a></li>
+                            {% else %}
+                            <li><a href="{{ pathto('docs') }}?module={{ mod.sidebar_key }}">{{ t(mod.display_name)
+                                    }}</a></li>
+                            {% endif %}
+                            {% endif %}
+                            {% endfor %}
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </aside>
+                {% endif %}
+                {% endif %}
+                {% endblock %}
+            </div>
+        </main>
+    </div>
+    {% endif %}
+
+    {% include "search_modal.html" %}
+
+    <script>
+        window.CURQ_CONFIG = {
+            homeUrl: "{{ pathto('_static', 1) }}".replace('_static', '') + 'index.html',
+            baseUrl: "{{ pathto('_static', 1) }}".replace('_static', ''),
+            searchIndexUrl: "{{ pathto('searchindex.js', 1) }}",
+            currentVersion: "{{ current_version.name if current_version is defined and current_version.name is defined else (current_version or '18.0') }}",
+            currentVersionCode: "{{ current_version.name if current_version is defined and current_version.name is defined else (current_version_code or '18.0') }}",
+            defaultLang: "{{ default_language }}",
+            supportedLangs: [
+                /* {% for lang in supported_languages %} */
+                /* {% if lang.code != default_language %} */
+                "{{ lang.code }}",
+                /* {% endif %} */
+                /* {% endfor %} */
+            ]
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/minisearch@7.1.1/dist/umd/index.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" defer></script>
+    {% if page_has_images %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.7/viewer.min.js" defer></script>
+    {% endif %}
+    <script src="{{ pathto('_static/js/nav-i18n.js', 1) }}?v={{ asset_version }}" defer></script>
+    <script src="{{ pathto('_static/js/sidebar.js', 1) }}?v={{ asset_version }}" defer></script>
+    <script src="{{ pathto('_static/js/search.js', 1) }}?v={{ asset_version }}" defer></script>
+    <script src="{{ pathto('_static/js/content-ui.js', 1) }}?v={{ asset_version }}" defer></script>
+    <script src="{{ pathto('_static/js/main.js', 1) }}?v={{ asset_version }}" defer></script>
+    {% if pagename in ['docs/whats-new', 'whats-new'] %}
+    <script src="{{ pathto('_static/js/whats-new.js', 1) }}?v={{ asset_version }}" defer></script>
+    {% endif %}
+    {%- for js in script_files %}
+    {{ js_tag(js) }}
+    {%- endfor %}
+</body>
+
+</html>

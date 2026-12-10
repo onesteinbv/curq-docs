@@ -1,5 +1,13 @@
-build
-.idea
-.venv
-.vscode
+.venv/
+__pycache__/
+*.pyc
+_build/
+.vscode/
+.idea/
+**/.idea/
+.DS_Store
+Thumbs.db
+*.log
+.worktrees/
 *.mo
+locale/**/.doctrees/

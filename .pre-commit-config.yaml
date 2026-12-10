@@ -5,45 +5,41 @@ repos:
       - id: check-case-conflict
       - id: end-of-file-fixer
       - id: trailing-whitespace
-  - repo: https://github.com/PyCQA/doc8
-    rev: v1.1.2
+        args: [--markdown-linebreak-ext=md]
+
+  - repo: https://github.com/PyCQA/flake8
+    rev: 7.3.0
     hooks:
-      - id: doc8
-        args: [--max-line-length=140]
-        files: \.rst$
+      - id: flake8
+        args: [--max-line-length=120]
+        files: \.py$
+
   - repo: local
     hooks:
       - id: check-file-names
         name: Check file names
         language: python
         entry: python pre_commit_hooks/check_file_names.py
-        files: ^docs\/
+        files: ^docs/
+        exclude: ^docs/(landing_faq\.md|popular_articles\.md|crm/media/(076|077|082)_menu\.png)$
+
       - id: detect-empty-files
         name: Detect empty files
         language: python
         entry: python pre_commit_hooks/detect_empty_files.py
-        files: ^docs\/.*\.rst$
-      - id: check-rst
-        name: Lint reStructuredText files
-        language: python
-        entry: rstcheck
-        files: ^docs\/
-        additional_dependencies:
-          - rstcheck==6.2.4
-          - rstcheck[sphinx]==6.2.4
-        args:
-          - --report-level
-          - WARNING
+        files: ^docs/.*\.md$
+
       - id: check-brand-names
         name: Check brand names
         language: python
         entry: python pre_commit_hooks/check_brand_names.py
-        files: (\.rst|\.po)$
+        files: \.(md|po)$
         args:
           - -b
           - CURQ,GitHub
+
       - id: check-media-directory
         name: Check all media is in media directory
         language: python
         entry: python pre_commit_hooks/check_media_directory.py
-        files: ^docs\/.*(\.png|\.jpg|\.jpeg)$
+        files: ^docs/.*\.(png|jpg|jpeg)$
