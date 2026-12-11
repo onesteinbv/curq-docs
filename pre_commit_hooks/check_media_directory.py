@@ -1,11 +1,14 @@
+"""Ensure documentation images live in a module media/ (or media/<lang>/) directory."""
+
 import argparse
-import os
+from pathlib import Path
 
 
-def check_file_names(argv = None):
+def check_media_directory(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "filenames", nargs="*",
+        "filenames",
+        nargs="*",
         help="Filenames pre-commit believes are changed.",
     )
     args = parser.parse_args(argv)
@@ -13,14 +16,16 @@ def check_file_names(argv = None):
     exit_code = 0
     exts = (".png", ".jpg", ".jpeg")
     for filename in args.filenames:
-        if not filename.endswith(exts):
+        if not filename.lower().endswith(exts):
             continue
-        file_dir = os.path.dirname(filename).split("/")[-1]
-        if file_dir != "media":
-            print(f"Image '{filename}' is not in the 'media' directory.")
+        parts = Path(filename).parent.parts
+        in_media = bool(parts and (parts[-1] == "media" or (len(parts) >= 2 and parts[-2] == "media")))
+        if not in_media:
+            print(f"Image '{filename}' is not in a 'media/' (or 'media/<lang>/') directory.")
             exit_code = 1
 
     return exit_code
 
+
 if __name__ == "__main__":
-    raise SystemExit(check_file_names())
+    raise SystemExit(check_media_directory())

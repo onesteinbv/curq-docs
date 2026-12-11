@@ -1,0 +1,37 @@
+# ==============================================================================
+# CURQ Documentation - Production Container
+# Builds Sphinx documentation from curq-docs and serves via Nginx
+# ==============================================================================
+
+FROM python:3.12-slim AS builder
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends make git && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt /app/
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY Makefile conf.py index.md module_registry.py /app/
+COPY .git /app/.git/
+COPY _ext /app/_ext/
+COPY _static /app/_static/
+COPY _templates /app/_templates/
+COPY docs /app/docs/
+COPY locale /app/locale/
+
+RUN git config --global --add safe.directory /app || true
+RUN make prod || (make build-po && make html && make dutch)
+
+FROM nginx:alpine
+
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+RUN rm -rf /usr/share/nginx/html/*
+COPY --from=builder /app/_build/html /usr/share/nginx/html
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:8000/ || exit 1
+
+CMD ["nginx", "-g", "daemon off;"]
