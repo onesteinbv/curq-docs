@@ -333,7 +333,7 @@ This will:
 
 ## 9. Docker & Production Deployment
 
-To serve the documentation in production using the multi-stage non-root Nginx container (`nginxinc/nginx-unprivileged:alpine`):
+To serve the documentation in production using the multi-stage Nginx container (`nginx:alpine`):
 
 ### 1. Build and Run Container
 ```bash
@@ -347,7 +347,7 @@ The Docker builder automatically runs `make prod || (make build-po && make html 
 4. Falls back cleanly to single-version `make html && make dutch` if run without matching Git refs (e.g. shallow/detached CI checkout).
 
 ### 2. Container Routing & Endpoints
-The container serves all documentation via Nginx (`nginx/default.conf`, non-root UID `101` on internal port `8000`, mapped to host port `8080` in `docker-compose.yml`):
+The container serves all documentation via Nginx (`nginx/default.conf`, internal port `8000` mapped to host port `8080` in `docker-compose.yml`):
 * **English Multi-Version (`/`)**: Redirects to the latest version (e.g. `/18.0.9.1.9/`).
 * **Dutch Multi-Version (`/nl/`)**: Redirects to the latest Dutch version (e.g. `/nl/18.0.9.1.9/`).
 * **Custom Error Pages**: Missing URLs serve `/404.html` (or `/nl/404.html` under `/nl/...`) with true HTTP `404` status.

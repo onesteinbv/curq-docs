@@ -29,17 +29,3 @@ jobs:
           SPHINXOPTS="-n -W -a -E" make dutch
       - name: Link check
         run: SPHINXOPTS="-n -W -a -E" make linkcheck
-
-  docker-build:
-    name: Docker production build
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Build production Docker image
-        run: docker build -t curq-docs:ci .

@@ -12,18 +12,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends make git && rm 
 COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . /app/
+COPY Makefile conf.py index.md module_registry.py /app/
+COPY .git /app/.git/
+COPY _ext /app/_ext/
+COPY _static /app/_static/
+COPY _templates /app/_templates/
+COPY docs /app/docs/
+COPY locale /app/locale/
 
 RUN git config --global --add safe.directory /app || true
 RUN make prod || (make build-po && make html && make dutch)
 
-FROM nginxinc/nginx-unprivileged:alpine
+FROM nginx:alpine
 
-USER root
-COPY --chown=101:101 nginx/default.conf /etc/nginx/conf.d/default.conf
-RUN rm -rf /usr/share/nginx/html/* && chown -R 101:101 /usr/share/nginx/html
-COPY --from=builder --chown=101:101 /app/_build/html /usr/share/nginx/html
-USER 101
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+RUN rm -rf /usr/share/nginx/html/*
+COPY --from=builder /app/_build/html /usr/share/nginx/html
 
 EXPOSE 8000
 
